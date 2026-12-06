@@ -1,4 +1,4 @@
-# Aulão de Natal PRANA
+# Aulão de Natal
 
 Convite do 5º Aulão e Confraternização de Natal (12/12, Casa da Serra) com confirmação de presença na própria página e lista protegida por senha.
 
