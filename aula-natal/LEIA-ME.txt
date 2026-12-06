@@ -1,0 +1,15 @@
+AULÃO DE NATAL PRANA — o que fazer
+
+1) Abra o arquivo index.html no VS Code.
+   Lá no final do arquivo, preencha entre as aspas:
+     PIX_KEY   = a chave Pix da responsável
+     PIX_OWNER = o nome do titular
+   (deixe APPS_SCRIPT_URL vazio por enquanto)
+
+2) Para ver como ficou: dê dois cliques no index.html (abre no navegador).
+
+3) Para colocar no ar: suba esta pasta para o seu GitHub e importe o
+   repositório na Vercel (Framework: Other, sem build). Pronto.
+
+A pasta "opcional-guardar-nomes" só será usada depois, quando decidirmos
+como guardar os nomes das confirmadas. Por enquanto pode ignorar.
