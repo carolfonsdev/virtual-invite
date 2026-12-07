@@ -57,6 +57,10 @@
   color-scheme: dark;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -119,6 +123,7 @@ svg {
 }
 
 header {
+  position: relative;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -166,6 +171,50 @@ h1 {
   gap: 10px;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+.theme-toggle .icon-sun,
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+
+.theme-toggle:hover {
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.theme-toggle {
+  padding: 0;
+  font: inherit;
 }
 
 .pill {
@@ -409,10 +458,18 @@ section {
   cursor: pointer;
 }
 
+.pix-copy {
+  width: 160px;
+  flex: none;
+  white-space: nowrap;
+  text-align: center;
+}
+
 .btn2:focus-visible {
   outline: 3px solid var(--brown);
   outline-offset: 2px;
 }
+
 
 .ico {
   display: grid;
@@ -659,9 +716,22 @@ footer {
 }
 
 @media (max-width: 420px) {
+  header {
+    padding-top: 42px;
+  }
+
   .bottom {
     flex-direction: column;
     align-items: center;
+  }
+
+  .pix-key {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pix-copy {
+    width: 100%;
   }
 }
 

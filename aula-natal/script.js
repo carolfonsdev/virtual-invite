@@ -6,10 +6,31 @@
       // ==========================
 
       var $ = function (id) {return document.getElementById(id);};
+      var listPassword = "";
       var radio = function (name) {
         var selected = document.querySelector('input[name="' + name + '"]:checked');
         return selected ? selected.value : "";
       };
+
+      function setTheme(theme, persist) {
+        document.documentElement.setAttribute("data-theme", theme);
+        var nextTheme = theme === "dark" ? "light" : "dark";
+        var themeLabel = "Ativar modo " + (nextTheme === "dark" ? "escuro" : "claro");
+        $("themeToggle").setAttribute("aria-label", themeLabel);
+        $("themeToggle").title = themeLabel;
+        if (persist) {
+          try {window.localStorage.setItem("aula-natal-theme", theme);} catch (e) {}
+        }
+      }
+
+      var savedTheme = "";
+      try {savedTheme = window.localStorage.getItem("aula-natal-theme") || "";} catch (e) {}
+      var systemTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      setTheme(savedTheme === "dark" || savedTheme === "light" ? savedTheme : systemTheme, false);
+      $("themeToggle").addEventListener("click", function () {
+        var currentTheme = document.documentElement.getAttribute("data-theme");
+        setTheme(currentTheme === "dark" ? "light" : "dark", true);
+      });
 
       function call(payload) {
         if (APPS_SCRIPT_URL.indexOf("https://") !== 0) return Promise.reject(new Error("not-configured"));
@@ -53,9 +74,9 @@
             if (!d || !d.ok) throw new Error((d && d.error) || "erro");
             $("rsvp").hidden = true;
             $("done").hidden = false;
-            $("doneTitle").textContent = "Presença confirmada, " + nome.split(" ")[0] + "!";
+            $("doneTitle").textContent = (pagamento === "Pix" ? "Inscrição recebida, " : "Presença confirmada, ") + nome.split(" ")[0] + "!";
             $("doneText").textContent = pagamento === "Pix"
-              ? "Não esqueça de pagar pelo Pix antes do evento. Te esperamos dia 12/12 na Casa da Serra."
+              ? "Sua presença será confirmada após a conferência do Pix. Envie o comprovante pelo WhatsApp."
               : "Você paga pessoalmente na chegada. Te esperamos dia 12/12 na Casa da Serra.";
           })
           .catch(function (e) {
@@ -75,17 +96,46 @@
         ev.preventDefault();
         var m = $("loginMsg"); m.className = "msg"; m.textContent = "Entrando...";
         $("enter").disabled = true;
-        call({action: "list", senha: $("senha").value})
+        var senha = $("senha").value;
+        call({action: "list", senha: senha})
           .then(function (d) {
             if (!d || !d.ok) throw new Error((d && d.error) || "erro");
+            listPassword = senha;
             var tb = $("tbl").querySelector("tbody"); tb.textContent = "";
             d.rows.forEach(function (r) {
               var tr = document.createElement("tr");
               [r.nome, r.entrada, r.pagamento].forEach(function (v) {var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);});
+              var statusCell = document.createElement("td"); statusCell.textContent = r.status; tr.appendChild(statusCell);
+              var actionCell = document.createElement("td");
+              if (r.pagamento === "Pix" && r.status !== "Pago") {
+                var button = document.createElement("button");
+                button.type = "button";
+                button.className = "btn2";
+                button.textContent = "Dar baixa";
+                button.setAttribute("aria-label", "Marcar Pix de " + r.nome + " como pago");
+                button.addEventListener("click", function () {
+                  button.disabled = true; button.textContent = "Salvando...";
+                  call({action: "darBaixa", nome: r.nome, senha: listPassword})
+                    .then(function (result) {
+                      if (!result || !result.ok) throw new Error((result && result.error) || "Não foi possível dar baixa.");
+                      statusCell.textContent = "Pago";
+                      actionCell.textContent = "-";
+                      $("paymentMsg").textContent = "Baixa registrada para " + r.nome + ".";
+                    })
+                    .catch(function (error) {
+                      button.disabled = false; button.textContent = "Dar baixa";
+                      $("paymentMsg").textContent = error.message || "Não foi possível dar baixa. Tente novamente.";
+                    });
+                });
+                actionCell.appendChild(button);
+              } else {
+                actionCell.textContent = "-";
+              }
+              tr.appendChild(actionCell);
               tb.appendChild(tr);
             });
             $("listCount").textContent = d.rows.length + (d.rows.length === 1 ? " nome" : " nomes");
-            $("loginForm").hidden = true; $("listArea").hidden = false; $("senha").value = ""; m.textContent = "";
+            $("loginForm").hidden = true; $("listArea").hidden = false; $("senha").value = ""; m.textContent = ""; $("paymentMsg").textContent = "";
           })
           .catch(function (e) {
             m.className = "msg err";
@@ -94,6 +144,7 @@
           .then(function () {$("enter").disabled = false;});
       });
       $("leave").addEventListener("click", function () {
+        listPassword = "";
         $("listArea").hidden = true; $("loginForm").hidden = false; $("tbl").querySelector("tbody").textContent = "";
       });
     })();

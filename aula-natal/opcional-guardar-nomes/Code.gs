@@ -22,6 +22,7 @@ function doPost(e) {
     var body = JSON.parse(e.postData.contents);
     if (body.action === 'list') return resposta_(listar_(body.senha));
     if (body.action === 'confirmar') return resposta_(confirmar_(body));
+    if (body.action === 'darBaixa') return resposta_(darBaixa_(body));
     return resposta_({ ok: false, error: 'Pedido inválido.' });
   } catch (err) {
     return resposta_({ ok: false, error: 'Não foi possível processar o pedido.' });
@@ -49,14 +50,19 @@ function confirmar_(b) {
       for (var i = 0; i < nomes.length; i++) {
         if (String(nomes[i][0]).trim().toLowerCase() === chave) {
           // Mesma pessoa confirmando de novo: atualiza a linha em vez de duplicar.
-          sheet.getRange(i + 2, 3, 1, 2).setValues([[b.entrada, b.pagamento]]);
+          var statusAtual = String(sheet.getRange(i + 2, 5).getValue() || '');
+          var novoStatus = b.pagamento === 'Pix'
+            ? (statusAtual === 'Pago' ? 'Pago' : 'Pendente')
+            : 'Confirmado';
+          sheet.getRange(i + 2, 3, 1, 3).setValues([[b.entrada, b.pagamento, novoStatus]]);
           return { ok: true, atualizado: true };
         }
       }
     }
     // O apóstrofo impede que um nome começando com = + - @ vire fórmula.
     var seguro = /^[=+\-@]/.test(nome) ? "'" + nome : nome;
-    sheet.appendRow([new Date(), seguro, b.entrada, b.pagamento]);
+    var status = b.pagamento === 'Pix' ? 'Pendente' : 'Confirmado';
+    sheet.appendRow([new Date(), seguro, b.entrada, b.pagamento, status]);
     return { ok: true };
   } finally {
     lock.releaseLock();
@@ -73,13 +79,63 @@ function listar_(senha) {
   var ultima = sheet.getLastRow();
   var rows = [];
   if (ultima > 1) {
-    var dados = sheet.getRange(2, 2, ultima - 1, 3).getValues();
+    var dados = sheet.getRange(2, 2, ultima - 1, 4).getValues();
     rows = dados.map(function (r) {
-      return { nome: String(r[0]), entrada: String(r[1]), pagamento: String(r[2]) };
+      var pagamento = String(r[2]);
+      var status = String(r[3] || '');
+      return {
+        nome: String(r[0]),
+        entrada: String(r[1]),
+        pagamento: pagamento,
+        status: statusPagamento_(pagamento, status)
+      };
     });
     rows.sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
   }
   return { ok: true, rows: rows };
+}
+
+function darBaixa_(b) {
+  var certa = PropertiesService.getScriptProperties().getProperty('SENHA_LISTA');
+  if (!certa || String(b.senha) !== certa) {
+    Utilities.sleep(1500);
+    return { ok: false, error: 'Senha incorreta.' };
+  }
+
+  var nome = String(b.nome || '').replace(/\s+/g, ' ').trim();
+  if (nome.length < 2 || nome.length > 80) return { ok: false, error: 'Participante inválido.' };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet = planilha_();
+    var ultima = sheet.getLastRow();
+    if (ultima > 1) {
+      var nomes = sheet.getRange(2, 2, ultima - 1, 1).getValues();
+      for (var i = 0; i < nomes.length; i++) {
+        if (String(nomes[i][0]).trim().toLowerCase() !== nome.toLowerCase()) continue;
+
+        var linha = i + 2;
+        var pagamento = String(sheet.getRange(linha, 4).getValue());
+        var status = String(sheet.getRange(linha, 5).getValue() || '');
+        if (pagamento !== 'Pix') return { ok: false, error: 'Esta inscrição não está marcada como Pix.' };
+        if (status === 'Pago') return { ok: true, status: 'Pago' };
+        if (status && status !== 'Pendente') return { ok: false, error: 'Este pagamento precisa ser revisado.' };
+
+        sheet.getRange(linha, 5).setValue('Pago');
+        return { ok: true, status: 'Pago' };
+      }
+    }
+    return { ok: false, error: 'Participante não encontrado.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function statusPagamento_(pagamento, status) {
+  if (pagamento !== 'Pix') return 'Confirmado';
+  if (status === 'Pago' || status === 'Pendente') return status;
+  return 'Revisar pagamento';
 }
 
 function planilha_() {
@@ -87,8 +143,10 @@ function planilha_() {
   var sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(SHEET_NAME);
-    sheet.appendRow(['Data e hora', 'Nome', 'Entrada', 'Pagamento']);
+    sheet.appendRow(['Data e hora', 'Nome', 'Entrada', 'Pagamento', 'Status']);
     sheet.setFrozenRows(1);
+  } else if (sheet.getRange(1, 5).getValue() !== 'Status') {
+    sheet.getRange(1, 5).setValue('Status');
   }
   return sheet;
 }

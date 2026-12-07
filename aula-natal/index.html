@@ -132,6 +132,10 @@
         <span class="pill">12/12</span>
         <a class="pill location-link" href="https://www.google.com/maps/search/?api=1&amp;query=Casa%20Da%20Serra%20Eventos&amp;query_place_id=0x9bd7efaaaaaaaaab%3A0x8d27a9bf96979d7" target="_blank" rel="noopener noreferrer" aria-label="Casa da Serra no Google Maps"><svg class="location-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Casa da Serra</a>
       </div>
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Ativar modo escuro" title="Ativar modo escuro">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
     </header>
     
     <div class="lights" aria-hidden="true"><svg viewBox="0 0 600 44" aria-hidden="true" focusable="false">
@@ -247,9 +251,9 @@
 
         <div class="pay" id="payPix">
           <p><b>Chave Pix</b></p>
-          <div class="key" id="keyRow">
+          <div class="key pix-key" id="keyRow">
             <code id="pixKey"></code>
-            <button type="button" class="btn2" id="copyPix">Copiar chave</button>
+            <button type="button" class="btn2 pix-copy" id="copyPix">Copiar chave</button>
           </div>
           <p class="small" id="pixOwner"></p>
           <p class="small">Conta: Nubank</p>
@@ -304,11 +308,11 @@
     <footer>
       <p class="footer-social">@yoganandazen · @studiosprana</p>
       <button type="button" class="link" id="openList" aria-expanded="false" aria-controls="listPanel">Lista de
-        confirmadas</button>
+        inscrições</button>
     </footer>
 
     <section id="listPanel" class="pay" hidden aria-labelledby="h-lista">
-      <h2 id="h-lista" class="list-heading">Lista de confirmadas</h2>
+      <h2 id="h-lista" class="list-heading">Lista de inscrições</h2>
       <form id="loginForm" class="login">
         <label for="senha" class="small">Senha das responsáveis</label>
         <div class="key">
@@ -327,11 +331,14 @@
                 <th>Nome</th>
                 <th>Entrada</th>
                 <th>Pagamento</th>
+                <th>Status</th>
+                <th>Ação</th>
               </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
+        <p class="msg" id="paymentMsg" role="status"></p>
       </div>
     </section>
   </div>
