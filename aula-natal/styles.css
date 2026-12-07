@@ -176,6 +176,28 @@ h1 {
   font-weight: 700;
 }
 
+.location-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.location-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.location-link:hover {
+  background: var(--pine-dark);
+}
+
+.location-link:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .lights {
   opacity: .95;
 }

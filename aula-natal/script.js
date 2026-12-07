@@ -1,8 +1,8 @@
     (function () {
       // ===== Configure aqui =====
       var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4-chNDmyIjhMhoPD2mA7a7t23yQPzYLu0fsQMFeyKrepTOMnVNG55sQtmNgNN6-XHsg/exec";   // URL do Apps Script (termina em /exec)
-      var PIX_KEY = "";           // chave Pix da responsável
-      var PIX_OWNER = "";         // nome do titular
+      var PIX_KEY = "(21) 98834-0300"; // chave Pix da responsável
+      var PIX_OWNER = "Fernanda Lachman"; // nome do titular
       // ==========================
 
       var $ = function (id) {return document.getElementById(id);};
