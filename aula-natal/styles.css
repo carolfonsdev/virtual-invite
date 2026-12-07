@@ -735,6 +735,70 @@ footer {
   }
 }
 
+@media (max-width: 520px) {
+  .tablewrap {
+    overflow: visible;
+  }
+
+  #tbl,
+  #tbl tbody,
+  #tbl tr,
+  #tbl td {
+    display: block;
+    width: 100%;
+  }
+
+  #tbl thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  #tbl tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  #tbl tr {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+
+  #tbl td {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 7px 0;
+    overflow-wrap: anywhere;
+  }
+
+  #tbl td::before {
+    content: attr(data-label);
+    color: var(--olive);
+    font-weight: 700;
+  }
+
+  #tbl td:last-child {
+    border-bottom: 0;
+  }
+
+  #tbl td[data-label="Ação"] button {
+    width: 100%;
+    max-width: 140px;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+}
+
 .footer-social {
   margin: 0 0 8px;
 }
@@ -745,6 +809,7 @@ footer {
 
 .key-between {
   justify-content: space-between;
+  margin-bottom: 12px;
 }
 
 .password-input {

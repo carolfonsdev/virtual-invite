@@ -104,9 +104,11 @@
             var tb = $("tbl").querySelector("tbody"); tb.textContent = "";
             d.rows.forEach(function (r) {
               var tr = document.createElement("tr");
-              [r.nome, r.entrada, r.pagamento].forEach(function (v) {var td = document.createElement("td"); td.textContent = v; tr.appendChild(td);});
-              var statusCell = document.createElement("td"); statusCell.textContent = r.status; tr.appendChild(statusCell);
-              var actionCell = document.createElement("td");
+              [[r.nome, "Nome"], [r.entrada, "Entrada"], [r.pagamento, "Pagamento"]].forEach(function (item) {
+                var td = document.createElement("td"); td.textContent = item[0]; td.setAttribute("data-label", item[1]); tr.appendChild(td);
+              });
+              var statusCell = document.createElement("td"); statusCell.textContent = r.status; statusCell.setAttribute("data-label", "Status"); tr.appendChild(statusCell);
+              var actionCell = document.createElement("td"); actionCell.setAttribute("data-label", "Ação");
               if (r.pagamento === "Pix" && r.status !== "Pago") {
                 var button = document.createElement("button");
                 button.type = "button";
